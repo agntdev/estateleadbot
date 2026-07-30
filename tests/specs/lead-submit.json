@@ -1,20 +1,25 @@
 [
   {
-    "name": "Submit lead",
+    "name": "Submit and save a property lead",
     "steps": [
       {
         "expect": [
           {
             "method": "sendMessage",
-            "payload": {
-              "text": "Initiates guided lead submission form"
-            }
+            "payload": { "text": "Tell us a little about the property you need.\n\nWhat’s your name?" }
           }
         ],
         "send": {
           "callback": "lead:submit"
         }
-      }
+      },
+      { "send": { "text": "Morgan Lee" }, "expect": [{ "method": "sendMessage", "payload": { "text": "What’s the best phone number to reach you?" } }] },
+      { "send": { "text": "+1 555 0100" }, "expect": [{ "method": "sendMessage", "payload": { "text": "What’s your email address?" } }] },
+      { "send": { "text": "morgan@example.com" }, "expect": [{ "method": "sendMessage", "payload": { "text": "What are you looking to do?" } }] },
+      { "send": { "callback": "lead:interest:Buy" }, "expect": [{ "method": "sendMessage", "payload": { "text": "Which location do you prefer?" } }] },
+      { "send": { "text": "Central district" }, "expect": [{ "method": "sendMessage", "payload": { "text": "What budget are you working with?" } }] },
+      { "send": { "text": "500,000" }, "expect": [{ "method": "sendMessage", "payload": { "text": "Please review your lead details:\n\nName: Morgan Lee\nPhone: +1 555 0100\nEmail: morgan@example.com\nInterest: Buy\nLocation: Central district\nBudget: 500,000" } }] },
+      { "send": { "callback": "lead:confirm" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Your lead is saved. An agent will be in touch soon.\n\nAgent notifications aren’t set up yet." } }] }
     ]
   }
 ]

@@ -40,6 +40,7 @@ export interface WorkerEnv {
   WEBHOOK_SECRET?: string;
   CHAT_DO: DONamespace;
   DB?: unknown; // D1 binding (app data); see AGENTS.md
+  ADMIN_CHAT_ID?: string;
   BOT_TELEMETRY_URL?: string;
   BOT_TELEMETRY_SECRET?: string;
   BOT_TELEMETRY_SALT?: string;
@@ -140,6 +141,20 @@ export class ChatDO {
       }
       if (request.method === "DELETE") {
         await this.state.storage.delete("session");
+        return new Response(null, { status: 204 });
+      }
+    }
+
+    // A named global ChatDO is used by the lead manager for its durable domain
+    // records and explicit indexes. This stays separate from per-chat sessions.
+    if (url.pathname === "/leads") {
+      if (request.method === "GET") {
+        const value = await this.state.storage.get<unknown>("lead-manager:data");
+        if (value === undefined) return new Response(null, { status: 204 });
+        return Response.json(value);
+      }
+      if (request.method === "PUT") {
+        await this.state.storage.put("lead-manager:data", await request.json());
         return new Response(null, { status: 204 });
       }
     }

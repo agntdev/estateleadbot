@@ -1,20 +1,25 @@
 [
   {
-    "name": "/leads",
+    "name": "Agent manages a submitted lead",
     "steps": [
       {
-        "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Lists leads with filters (all/unassigned/mine)"
-            }
-          }
-        ],
-        "send": {
-          "text": "/leads"
-        }
-      }
+        "expect": [{ "method": "sendMessage", "payload": { "text": "Tell us a little about the property you need.\n\nWhat’s your name?" } }],
+        "send": { "callback": "lead:submit" }
+      },
+      { "send": { "text": "Alex Stone" }, "expect": [{ "method": "sendMessage" }] },
+      { "send": { "text": "555 0101" }, "expect": [{ "method": "sendMessage" }] },
+      { "send": { "text": "alex@example.com" }, "expect": [{ "method": "sendMessage" }] },
+      { "send": { "callback": "lead:interest:Rent" }, "expect": [{ "method": "sendMessage" }] },
+      { "send": { "text": "Riverside" }, "expect": [{ "method": "sendMessage" }] },
+      { "send": { "text": "2,000 monthly" }, "expect": [{ "method": "sendMessage" }] },
+      { "send": { "callback": "lead:confirm" }, "expect": [{ "method": "editMessageText" }] },
+      { "send": { "text": "/leads" }, "expect": [{ "method": "sendMessage", "payload": { "text": "Leads\n\nAlex Stone · Rent\nRiverside · New" } }] },
+      { "send": { "callback": "lead:open:lead-1" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Alex Stone\n\nPhone: 555 0101\nEmail: alex@example.com\nInterest: Rent\nLocation: Riverside\nBudget: 2,000 monthly\nStatus: New\nAssigned to: Unassigned\n\nNotes\nNo notes yet." } }] },
+      { "send": { "callback": "lead:status:lead-1" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Choose the current lead status." } }] },
+      { "send": { "callback": "lead:setstatus:lead-1:Hot" }, "expect": [{ "method": "editMessageText", "payload": { "text": "Alex Stone\n\nPhone: 555 0101\nEmail: alex@example.com\nInterest: Rent\nLocation: Riverside\nBudget: 2,000 monthly\nStatus: Hot\nAssigned to: Unassigned\n\nNotes\nNo notes yet." } }] },
+      { "send": { "callback": "lead:note:lead-1" }, "expect": [{ "method": "sendMessage", "payload": { "text": "Add an internal note for this lead." } }] },
+      { "send": { "text": "Requested a viewing this week" }, "expect": [{ "method": "sendMessage", "payload": { "text": "Alex Stone\n\nPhone: 555 0101\nEmail: alex@example.com\nInterest: Rent\nLocation: Riverside\nBudget: 2,000 monthly\nStatus: Hot\nAssigned to: Unassigned\n\nNotes\n• Requested a viewing this week" } }] },
+      { "send": { "callback": "lead:assign:lead-1" }, "expect": [{ "method": "editMessageText" }] }
     ]
   }
 ]
